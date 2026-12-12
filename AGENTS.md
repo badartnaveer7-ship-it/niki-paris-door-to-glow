@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## NIKI architecture
+- Keep the single-page salon experience in the home route, using hash links for its sections, so the entrance and editorial narrative stay continuous.
+- Keep service definitions and WhatsApp message construction in src/lib/booking.ts, with business-rule tests in src/test/booking.test.ts, so booking cards and selector share one source.
+- Use Framer Motion scroll transforms for the sticky doors and respect reduced motion; the reduced-motion entrance shows the interior directly.
+- Keep booking entirely client-side via wa.me and directions via Google Maps search links; these require no service connectors or stored customer data.
+- Store media as Lovable Assets pointers; distinguish generated ambiance and illustrative reviews from verified business content.
