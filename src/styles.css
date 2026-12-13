@@ -353,3 +353,52 @@ em { color: var(--gold); font-weight: 400; }
   .booking-dialog { padding: 30px 23px; } .booking-dialog h2 { font-size: 33px; } .booking-dialog > p { font-size: 10px; } .booking-dialog select { font-size: 10px; } .date-time { gap: 10px; } .booking-dialog input { font-size: 11px; padding: 10px 7px; }
 }
 @media(prefers-reduced-motion:reduce) { html { scroll-behavior: auto; } *, *:before, *:after { animation: none !important; transition-duration: .01ms !important; } }
+
+/* Signature lighting: decorative layers leave the original door transforms intact. */
+:root, .dark { --led-champagne: oklch(0.93 0.035 90); --stage-amber: oklch(0.73 0.13 65); }
+.hexagon-lights { position: absolute; pointer-events: none; color: var(--led-champagne); }
+.hexagon-ceiling { inset: 0 0 auto; width: 100%; height: 47%; opacity: .22; transform: perspective(650px) rotateX(30deg) scale(1.2); transform-origin: top; filter: drop-shadow(0 0 5px var(--led-champagne)) drop-shadow(0 0 14px var(--gold)); mask-image: linear-gradient(to bottom,transparent, var(--foreground) 12%, transparent 95%); }
+.hexagon-glass { top: 105px; width: 200%; height: 40%; opacity: .085; color: var(--gold); mask-image: linear-gradient(to bottom,var(--foreground),transparent); }
+.door-left .hexagon-glass { left: 0; }
+.door-right .hexagon-glass { right: 0; }
+.artist-service-wrap { grid-column: 1 / -1; }
+.artist-service-card { height: auto; min-height: 155px; display: grid; grid-template-columns: 80px minmax(0,1fr) 210px; grid-template-rows: auto auto; gap: 8px 25px; align-items: center; }
+.artist-service-card .service-top { grid-row: 1 / 3; margin: 0; gap: 14px; }
+.artist-service-card h3 { margin: 0; }
+.artist-service-card p { grid-column: 2; max-width: none; min-height: 0; }
+.artist-service-card .service-bottom { grid-column: 3; grid-row: 1 / 3; margin: 0; padding: 0 0 0 24px; border-top: none; border-left: 1px solid var(--border); gap: 15px; }
+.quote-price { font-size: 26px; white-space: nowrap; }
+.backstage-section { padding-top: 0; padding-bottom: 70px; }
+.backstage-block { display: grid; grid-template-columns: .8fr 1.2fr; overflow: hidden; position: relative; border: 1px solid var(--border); background: radial-gradient(ellipse at 12% 75%,color-mix(in oklch,var(--stage-amber) 11%,transparent),transparent 60%),linear-gradient(120deg,var(--surface),var(--background)); backdrop-filter: blur(16px); }
+.backstage-visual { min-height: 390px; position: relative; overflow: hidden; display: grid; place-items: center; border-right: 1px solid var(--border); background: radial-gradient(ellipse at center,color-mix(in oklch,var(--stage-amber) 8%,transparent),transparent 65%); }
+.studio-ring { position: absolute; width: 245px; height: 245px; border-radius: 50%; border: 3px solid color-mix(in oklch,var(--led-champagne) 70%,transparent); box-shadow: 0 0 12px color-mix(in oklch,var(--led-champagne) 30%,transparent),0 0 65px color-mix(in oklch,var(--stage-amber) 20%,transparent),inset 0 0 28px color-mix(in oklch,var(--gold) 12%,transparent); transform: rotate(-20deg) scaleX(.9); }
+.studio-ring-inner { position: absolute; width: 260px; height: 260px; border: 1px solid var(--border); border-radius: 50%; transform: rotate(-20deg) scaleX(.9); }
+.backstage-visual:after { content: ''; position: absolute; width: 1px; height: 100px; top: calc(50% + 122px); left: 50%; background: linear-gradient(var(--border),transparent); }
+.backstage-visual-label { text-align: center; font-size: 8px; letter-spacing: 3px; line-height: 2.5; color: var(--led-champagne); }
+.backstage-visual-label span { font-size: 6px; color: var(--gold); letter-spacing: 2px; }
+.backstage-copy { padding: 45px 40px; position: relative; }
+.backstage-copy h2 { font-size: clamp(33px,3.5vw,47px); line-height: 1.1; margin: 18px 0 23px; }
+.backstage-copy h2 em { display: block; margin-top: 6px; }
+.backstage-copy p { color: var(--muted-foreground); font-size: 11px; line-height: 1.95; margin-bottom: 15px; }
+.backstage-details { display: flex; flex-wrap: wrap; gap: 10px 16px; margin-top: 25px; color: var(--gold); font-size: 6px; letter-spacing: 1px; }
+.backstage-details span:before { content: '✦'; margin-right: 6px; }
+.backstage-copy .text-link { background: none; border: none; border-bottom: 1px solid var(--gold); padding-inline: 0; margin-top: 22px; }
+@media(max-width:900px) { .artist-service-card { grid-template-columns: 60px minmax(0,1fr) 180px; gap: 8px 16px; } .backstage-copy { padding: 35px 27px; } .studio-ring { width: 195px; height: 195px; } .studio-ring-inner { width: 210px; height: 210px; } }
+@media(max-width:600px) {
+  .hexagon-glass { top: 95px; height: 37%; opacity: .075; }
+  .hexagon-ceiling { height: 40%; opacity: .2; }
+  .artist-service-card { display: block; padding: 23px; min-height: 0; }
+  .artist-service-card .service-top { margin-bottom: 20px; }
+  .artist-service-card h3 { font-size: 27px; min-height: 0; margin-bottom: 12px; }
+  .artist-service-card p { font-size: 9px; }
+  .artist-service-card .service-bottom { padding: 16px 0 0; margin-top: 20px; border-left: none; border-top: 1px solid var(--border); }
+  .backstage-section { padding-top: 0; padding-bottom: 55px; }
+  .backstage-block { grid-template-columns: 1fr; }
+  .backstage-visual { min-height: 230px; border-right: none; border-bottom: 1px solid var(--border); }
+  .studio-ring { width: 165px; height: 165px; }
+  .studio-ring-inner { width: 180px; height: 180px; }
+  .backstage-copy { padding: 29px 23px 34px; }
+  .backstage-copy h2 { font-size: 34px; }
+  .backstage-copy p { font-size: 10px; }
+  .backstage-details { font-size: 5.5px; gap: 10px 12px; }
+}

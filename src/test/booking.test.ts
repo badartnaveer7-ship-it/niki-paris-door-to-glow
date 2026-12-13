@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { services, whatsappUrl } from '../lib/booking';
+import { services, servicePrice, whatsappUrl } from '../lib/booking';
 describe('NIKI booking', () => {
-  it('uses the supplied service prices', () => { expect(services.map(s => s.price)).toEqual([25, 20, 40, 15]); });
+  it('uses the supplied service prices', () => { expect(services.filter(s => s.price !== null).map(s => s.price)).toEqual([25, 20, 40, 15]); });
+  it('quotes artist preparation without a fixed euro price', () => {
+    const artist = services.find(s => s.name === 'Préparation Scène & Événements (VIP Artist Touch-Up)');
+    expect(artist).toBeDefined();
+    expect(artist?.price).toBeNull();
+    expect(servicePrice(artist!.price)).toBe('Sur Devis');
+    expect(new URL(whatsappUrl('Charleroi', artist!.name, '2026-12-18', '18:00')).searchParams.get('text')).toContain('Préparation Scène & Événements (VIP Artist Touch-Up)');
+  });
   it('sends the selected salon, service and preferred date/time in French to the temporary number', () => {
     const url = new URL(whatsappUrl('La Louvière', 'Formule VIP Coupe + Barbe', '2026-12-15', '10:30'));
     expect(url.origin + url.pathname).toBe('https://wa.me/32400000000');

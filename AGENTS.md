@@ -35,3 +35,5 @@ use the editor.
 - Use Framer Motion scroll transforms for the sticky doors and respect reduced motion; the reduced-motion entrance shows the interior directly.
 - Keep booking entirely client-side via wa.me and directions via Google Maps search links; these require no service connectors or stored customer data.
 - Store media as Lovable Assets pointers; distinguish generated ambiance and illustrative reviews from verified business content.
+- Render hexagon LED accents as pointer-inert SVG layers inside the existing entrance and doors, so decorative lighting never changes the scroll transforms.
+- Represent quote-only services with a null price and format them through servicePrice, so cards and booking options never append a euro symbol to a quote.
