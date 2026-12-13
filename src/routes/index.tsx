@@ -1,9 +1,10 @@
 import { createFileRoute, useHydrated } from '@tanstack/react-router';
-import { useRef, useState, type ReactNode } from 'react';
-import { motion, useScroll, useTransform, useReducedMotion, AnimatePresence } from 'framer-motion';
-import { ArrowUpRight, ArrowDown, ArrowRight, Scissors, Crown, Sparkles, MapPin, Clock, Star, ChevronLeft, ChevronRight, Menu, X, MessageCircle } from 'lucide-react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { motion, useScroll, useTransform, useReducedMotion, useAnimationControls, AnimatePresence } from 'framer-motion';
+import { ArrowUpRight, ArrowDown, Scissors, Crown, Sparkles, MapPin, Clock, ChevronLeft, ChevronRight, Menu, X, MessageCircle } from 'lucide-react';
 import * as Dialog from '@radix-ui/react-dialog';
-import { services, servicePrice, whatsappUrl } from '../lib/booking';
+import { localizedService, services, servicePrice, whatsappUrl, type Language } from '../lib/booking';
+import { copy, reviews } from '../lib/i18n';
 import interiorAsset from '../assets/interior.asset.json';
 import fadeAsset from '../assets/fade.asset.json';
 import beardAsset from '../assets/beard.asset.json';
@@ -20,17 +21,15 @@ export const Route = createFileRoute('/')({
     { name: 'twitter:image', content: interiorAsset.url },
   ] }), component: Index,
 });
+
 const assets = { interior: interiorAsset.url, fade: fadeAsset.url, beard: beardAsset.url };
-const nav = [['prestations', 'Prestations'], ['salons', 'Nos salons'], ['galerie', 'Galerie'], ['avis', 'Avis']] as const;
-const reviews = [
-  { text: 'Une coupe impeccable, un accueil au top. On sent la passion et le souci du détail. Mon nouveau rendez-vous incontournable.', name: 'Thomas D.', salon: 'Charleroi' },
-  { text: 'Un vrai moment pour soi. La serviette chaude et les finitions de la barbe font toute la différence.', name: 'Julien M.', salon: 'La Louvière' },
-  { text: 'Le cadre, l’accueil, le résultat : tout est à la hauteur. L’expérience VIP porte bien son nom.', name: 'Alexandre R.', salon: 'Charleroi' },
-];
+const nav = ['prestations', 'salons', 'galerie', 'avis'] as const;
+
 function Reveal({ children, className = '', delay = 0 }: { children: ReactNode; className?: string; delay?: number }) {
   const reduced = useReducedMotion();
   return <motion.div className={className} initial={{ opacity: reduced ? 1 : 0, y: reduced ? 0 : 28 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.12 }} transition={{ duration: 0.8, delay }}>{children}</motion.div>;
 }
+
 function HexagonLights({ variant }: { variant: 'ceiling' | 'glass' }) {
   return <svg className={`hexagon-lights hexagon-${variant}`} viewBox="0 0 1200 600" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g fill="none" stroke="currentColor" strokeWidth={variant === 'ceiling' ? 2 : 1}>
     {Array.from({ length: 6 }, (_, column) => Array.from({ length: 3 }, (_, row) => {
@@ -40,12 +39,17 @@ function HexagonLights({ variant }: { variant: 'ceiling' | 'glass' }) {
     }))}
   </g></svg>;
 }
+
 function SectionHeading({ label, title, subtitle }: { label: string; title: string; subtitle?: string }) {
   return <Reveal className="section-heading"><span className="eyebrow">{label}</span><h2>{title}</h2>{subtitle && <p>{subtitle}</p>}</Reveal>;
 }
+
 function Index() {
   const hydrated = useHydrated();
   const reduced = useReducedMotion();
+  const languageControls = useAnimationControls();
+  const [language, setLanguage] = useState<Language>('fr');
+  const t = copy[language];
   const entrance = useRef<HTMLDivElement>(null);
   const gallery = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: entrance, offset: ['start start', 'end end'] });
@@ -61,51 +65,88 @@ function Index() {
   const [day, setDay] = useState('');
   const [time, setTime] = useState('10:00');
   const [review, setReview] = useState(0);
-  function book(branch?: string, selected?: string) { if (branch) setSalon(branch); if (selected) setService(selected); setBooking(true); setMobileNav(false); }
-  const activeReview = reviews[review]!;
-  return <div className="niki-site">
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+    document.title = t.metaTitle;
+  }, [language, t.metaTitle]);
+
+  async function changeLanguage(next: Language) {
+    if (next === language) return;
+    if (reduced) {
+      setLanguage(next);
+      return;
+    }
+    await languageControls.start({ opacity: 0.6, transition: { duration: 0.12 } });
+    setLanguage(next);
+    await languageControls.start({ opacity: 1, transition: { duration: 0.28 } });
+  }
+
+  function book(branch?: string, selected?: string) {
+    if (branch) setSalon(branch);
+    if (selected) setService(selected);
+    setBooking(true);
+    setMobileNav(false);
+  }
+
+  const activeReview = reviews[language][review]!;
+  const galleryPhotos = t.galleryItems.map((photo, i) => ({ ...photo, src: [assets.fade, assets.beard, assets.interior][i]! }));
+
+  return <motion.div className="niki-site" animate={languageControls} initial={false}>
     <header className="site-header">
-      <a href="#accueil" className="wordmark" aria-label="NIKI BARBER SHOP, accueil">NIKI<span>BARBER SHOP</span></a>
-      <nav className="desktop-nav" aria-label="Navigation principale">{nav.map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}</nav>
-      <div className="header-actions"><button className="button-gold header-book" onClick={() => book()}>Réserver <ArrowUpRight size={15} /></button><button className="menu-button" aria-label={mobileNav ? 'Fermer le menu' : 'Ouvrir le menu'} onClick={() => setMobileNav(!mobileNav)}>{mobileNav ? <X size={22} /> : <Menu size={22} />}</button></div>
+      <a href="#accueil" className="wordmark" aria-label={t.homeLabel}>NIKI<span>BARBER SHOP</span></a>
+      <nav className="desktop-nav" aria-label={t.mainNav}>{nav.map((id, i) => <a key={id} href={`#${id}`}>{t.nav[i]}</a>)}</nav>
+      <div className="header-actions">
+        <div className="language-toggle" role="group" aria-label={t.languageChoice}>
+          <button type="button" aria-label={t.switchFrench} aria-pressed={language === 'fr'} onClick={() => void changeLanguage('fr')}>FR</button>
+          <span aria-hidden="true">|</span>
+          <button type="button" aria-label={t.switchEnglish} aria-pressed={language === 'en'} onClick={() => void changeLanguage('en')}>EN</button>
+        </div>
+        <button className="button-gold header-book" onClick={() => book()}>{t.book} <ArrowUpRight size={15} /></button>
+        <button className="menu-button" aria-label={mobileNav ? t.closeMenu : t.openMenu} onClick={() => setMobileNav(!mobileNav)}>{mobileNav ? <X size={22} /> : <Menu size={22} />}</button>
+      </div>
     </header>
-    {mobileNav && <nav className="mobile-nav" aria-label="Navigation mobile">{nav.map(([id, label]) => <a key={id} href={`#${id}`} onClick={() => setMobileNav(false)}>{label}</a>)}</nav>}
+    {mobileNav && <nav className="mobile-nav" aria-label={t.mobileNav}>{nav.map((id, i) => <a key={id} href={`#${id}`} onClick={() => setMobileNav(false)}>{t.nav[i]}</a>)}</nav>}
     <main>
       <div id="accueil" ref={entrance} className={`entrance ${reduced ? 'reduced' : ''}`}>
         <div className="entrance-stage">
-          <motion.img style={{ scale: reduced ? 1 : interiorScale }} className="interior-image" src={assets.interior} alt="Intérieur d’un salon élégant aux fauteuils noirs et miroirs dorés" width={1536} height={864} fetchPriority="high" />
+          <motion.img style={{ scale: reduced ? 1 : interiorScale }} className="interior-image" src={assets.interior} alt={t.interiorAlt} width={1536} height={864} fetchPriority="high" />
           <div className="interior-shade" />
           <HexagonLights variant="ceiling" />
           <motion.div className="interior-copy" style={{ opacity: reduced ? 1 : headlineOpacity }}>
-            <span className="eyebrow">BIENVENUE CHEZ NIKI</span><h1>L’élégance est<br />dans le <em>détail.</em></h1><span className="gold-divider" /><p>Plus qu’une coupe. Une signature.</p><button className="button-gold" onClick={() => book()}>Réserver sur WhatsApp <ArrowUpRight size={17} /></button>
+            <span className="eyebrow">{t.welcome}</span><h1>{t.heroLine1}<br />{t.heroLine2} <em>{t.heroAccent}</em></h1><span className="gold-divider" /><p>{t.heroTagline}</p><button className="button-gold" onClick={() => book()}>{t.bookWhatsapp} <ArrowUpRight size={17} /></button>
           </motion.div>
           {!reduced && <>
-            {(['left', 'right'] as const).map(side => <motion.div key={side} className={`salon-door door-${side}`} style={{ x: side === 'left' ? left : right }} aria-hidden="true"><div className="door-inset" /><HexagonLights variant="glass" /><div className="door-brand"><span className="door-kicker">L’EXCELLENCE AU MASCULIN</span><div className="door-name">NIKI</div><div className="door-subname">BARBER SHOP</div><span className="door-line" /><p>L’Art du Barbier</p><span className="door-cities">CHARLEROI <span>•</span> LA LOUVIÈRE</span></div><span className="door-handle" /></motion.div>)}
-            <motion.button className="scroll-cue" style={{ opacity: cueOpacity }} onClick={() => window.scrollTo({ top: window.innerHeight * 1.25, behavior: 'smooth' })}>FAITES DÉFILER POUR ENTRER<ArrowDown size={19} /><span>UN AUTRE ART DE PRENDRE SOIN DE SOI</span></motion.button>
+            {(['left', 'right'] as const).map(side => <motion.div key={side} className={`salon-door door-${side}`} style={{ x: side === 'left' ? left : right }} aria-hidden="true"><div className="door-inset" /><HexagonLights variant="glass" /><div className="door-brand"><span className="door-kicker">{t.doorKicker}</span><div className="door-name">NIKI</div><div className="door-subname">BARBER SHOP</div><span className="door-line" /><p>{t.doorArt}</p><span className="door-cities">CHARLEROI <span>•</span> LA LOUVIÈRE</span></div><span className="door-handle" /></motion.div>)}
+            <motion.button className="scroll-cue" style={{ opacity: cueOpacity }} onClick={() => window.scrollTo({ top: window.innerHeight * 1.25, behavior: 'smooth' })}>{t.scroll}<ArrowDown size={19} /><span>{t.scrollSub}</span></motion.button>
           </>}
-          <div className="entrance-foot"><span>CHARLEROI & LA LOUVIÈRE, BELGIQUE</span><span>LA PRÉCISION. LE STYLE. L’EXCELLENCE.</span></div>
+          <div className="entrance-foot"><span>{t.entranceLocation}</span><span>{t.entrancePromise}</span></div>
         </div>
       </div>
-      <section className="intro-strip"><span>L’ART DU BARBIER</span><span className="tiny-diamond">✦</span><span>LE SENS DU DÉTAIL</span><span className="tiny-diamond">✦</span><span>UNE SIGNATURE UNIQUE</span><span className="tiny-diamond">✦</span><span>DEUX ADRESSES D’EXCEPTION</span></section>
+      <section className="intro-strip"><span>{t.intro[0]}</span><span className="tiny-diamond">✦</span><span>{t.intro[1]}</span><span className="tiny-diamond">✦</span><span>{t.intro[2]}</span><span className="tiny-diamond">✦</span><span>{t.intro[3]}</span></section>
       <section id="prestations" className="section services-section">
-        <SectionHeading label="LE SAVOIR-FAIRE NIKI" title="L’allure, sur mesure." subtitle="Des gestes précis. Des rituels soignés. Un style qui n’appartient qu’à vous." />
-        <div className="service-grid">{services.map((item, i) => { const Icon = i === 0 ? Scissors : i === 1 ? Scissors : i === 2 || item.price === null ? Crown : Sparkles; return <Reveal key={item.name} className={item.price === null ? 'artist-service-wrap' : ''} delay={i * .08}><button className={`service-card ${i === 2 ? 'vip-card' : ''} ${item.price === null ? 'artist-service-card' : ''}`} onClick={() => book(undefined, item.name)}>{i === 2 && <span className="vip-tag">LE RITUEL SIGNATURE</span>}<div className="service-top"><Icon size={30} strokeWidth={1} /><span className="service-number">0{i + 1}</span></div><h3>{item.short}</h3><p>{item.detail}</p><div className="service-bottom"><span className={`price ${item.price === null ? 'quote-price' : ''}`}>{item.price === null ? servicePrice(item.price) : <>{item.price}<small>€</small></>}</span><span className="service-duration">{item.duration}<ArrowUpRight size={18} /></span></div></button></Reveal>; })}</div>
-        <Reveal className="section-note"><span className="tiny-diamond">✦</span> Chaque prestation inclut les conseils de votre barbier.</Reveal>
+        <SectionHeading label={t.servicesLabel} title={t.servicesTitle} subtitle={t.servicesSubtitle} />
+        <div className="service-grid">{services.map((item, i) => {
+          const Icon = i === 0 ? Scissors : i === 1 ? Scissors : i === 2 || item.price === null ? Crown : Sparkles;
+          const translated = localizedService(item, language);
+          return <Reveal key={item.name} className={item.price === null ? 'artist-service-wrap' : ''} delay={i * .08}><button className={`service-card ${i === 2 ? 'vip-card' : ''} ${item.price === null ? 'artist-service-card' : ''}`} onClick={() => book(undefined, item.name)}>{i === 2 && <span className="vip-tag">{t.vipTag}</span>}<div className="service-top"><Icon size={30} strokeWidth={1} /><span className="service-number">0{i + 1}</span></div><h3>{translated.short}</h3><p>{translated.detail}</p><div className="service-bottom"><span className={`price ${item.price === null ? 'quote-price' : ''}`}>{item.price === null ? servicePrice(item.price, language) : <>{item.price}<small>€</small></>}</span><span className="service-duration">{translated.duration}<ArrowUpRight size={18} /></span></div></button></Reveal>;
+        })}</div>
+        <Reveal className="section-note"><span className="tiny-diamond">✦</span> {t.serviceNote}</Reveal>
       </section>
       <section className="section backstage-section" aria-labelledby="backstage-title">
         <Reveal className="backstage-block">
-          <div className="backstage-visual" aria-hidden="true"><div className="studio-ring" /><div className="studio-ring-inner" /><span className="backstage-visual-label">STUDIO PRECISION<br /><span>BACKSTAGE ATTITUDE</span></span></div>
-          <div className="backstage-copy"><span className="eyebrow">DU FAUTEUIL AUX COULISSES</span><h2 id="backstage-title">Expérience VIP & Backstage <em>— Le Barbier des Artistes</em></h2><p>La précision du studio. L’énergie de la scène. Sous la lumière du ring-light, chaque ligne est travaillée pour une allure impeccable, jusque sous les projecteurs.</p><p>DJs, performers et événements VIP : NIKI accompagne les artistes avec des retouches privées en backstage, des finitions soignées et une attention discrète, avant leur entrée en scène.</p><div className="backstage-details"><span>PRÉCISION RING-LIGHT</span><span>RETOUCHES PRIVÉES</span><span>ÉVÉNEMENTS VIP</span></div><button className="text-link" onClick={() => book(undefined, 'Préparation Scène & Événements (VIP Artist Touch-Up)')}>Parlons de votre événement <ArrowUpRight size={17} /></button></div>
+          <div className="backstage-visual" aria-hidden="true"><div className="studio-ring" /><div className="studio-ring-inner" /><span className="backstage-visual-label">{t.studioPrecision}<br /><span>{t.backstageAttitude}</span></span></div>
+          <div className="backstage-copy"><span className="eyebrow">{t.backstageLabel}</span><h2 id="backstage-title">{t.backstageTitle} <em>{t.backstageAccent}</em></h2><p>{t.backstageP1}</p><p>{t.backstageP2}</p><div className="backstage-details">{t.backstageDetails.map(detail => <span key={detail}>{detail}</span>)}</div><button className="text-link" onClick={() => book(undefined, services[4].name)}>{t.backstageCta} <ArrowUpRight size={17} /></button></div>
         </Reveal>
       </section>
-      <section className="craft-section"><Reveal className="craft-image"><img src={assets.beard} alt="Le geste précis du barbier lors d’une taille de barbe" width={768} height={1024} loading="lazy" /><span className="image-caption">LA MAÎTRISE DU GESTE.</span></Reveal><Reveal className="craft-copy"><span className="eyebrow">PLUS QU’UN MÉTIER. UNE PASSION.</span><h2>Le style se voit.<br />Le savoir-faire<br /><em>se ressent.</em></h2><p>Chez NIKI, chaque détail compte. De la première consultation aux dernières finitions, nous prenons le temps de révéler votre style.</p><p>Un cadre raffiné, des gestes maîtrisés et une attention sincère. Bienvenue dans votre nouveau rituel.</p><a className="text-link" href="#salons">Découvrez nos salons <ArrowUpRight size={17} /></a></Reveal></section>
-      <section id="salons" className="section salons-section"><SectionHeading label="DEUX ADRESSES. UNE MÊME EXIGENCE." title="Votre prochain rendez-vous." subtitle="L’expérience NIKI, au cœur de votre ville." /><div className="salon-grid">{['Charleroi', 'La Louvière'].map((branch, i) => <Reveal key={branch} delay={i * .12}><article className="location-card"><div className="location-top"><span className="eyebrow">SALON 0{i + 1}</span><MapPin size={25} strokeWidth={1} /></div><h3>{branch}</h3><p className="location-address">{branch}, Belgique</p><div className="hours"><Clock size={16} /><span>Mardi – Samedi <strong>09h30 – 19h30</strong></span></div><p className="closed-note">Fermé le dimanche et le lundi</p><div className="location-buttons"><button className="button-gold" onClick={() => book(branch)}>Réserver ici <ArrowUpRight size={16} /></button><a className="button-outline" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('NIKI BARBER SHOP ' + branch + ' Belgique')}`} target="_blank" rel="noreferrer">Itinéraire <ArrowUpRight size={15} /></a></div></article></Reveal>)}</div></section>
-      <section id="galerie" className="section gallery-section"><div className="gallery-heading"><SectionHeading label="LA SIGNATURE NIKI" title="L’excellence en images." /><div className="gallery-controls"><button aria-label="Photos précédentes" onClick={() => gallery.current?.scrollBy({ left: -400, behavior: reduced ? 'instant' : 'smooth' })}><ChevronLeft size={19} /></button><button aria-label="Photos suivantes" onClick={() => gallery.current?.scrollBy({ left: 400, behavior: reduced ? 'instant' : 'smooth' })}><ChevronRight size={19} /></button></div></div><div className="lookbook" ref={gallery}>{[{ src: assets.fade, title: 'La coupe signature', tag: 'PRÉCISION & CARACTÈRE' }, { src: assets.beard, title: 'L’art de la barbe', tag: 'LE SOUCI DU DÉTAIL' }, { src: assets.interior, title: 'Un cadre d’exception', tag: 'L’EXPÉRIENCE NIKI' }].map((photo, i) => <Reveal className="lookbook-item" key={photo.title} delay={i * .1}><div className="lookbook-image"><motion.img whileHover={{ scale: reduced ? 1 : 1.05 }} transition={{ duration: .7 }} src={photo.src} alt={photo.title} width={768} height={1024} loading="lazy" /></div><span className="eyebrow">{photo.tag}</span><h3>{photo.title}</h3></Reveal>)}</div><p className="gallery-note">Une inspiration de l’univers NIKI — visuels d’ambiance.</p></section>
-      <section id="avis" className="section reviews-section"><SectionHeading label="VOTRE CONFIANCE, NOTRE FIERTÉ" title="Ils ont choisi NIKI." /><Reveal><div className="review-rating">5.0 <span>★★★★★</span></div><span className="review-example">APERÇU D’AVIS · TÉMOIGNAGES ILLUSTRATIFS</span><div className="review-content"><AnimatePresence mode="wait"><motion.div key={review} initial={{ opacity: 0, y: reduced ? 0 : 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: .3 }}><p className="review-quote">« {activeReview.text} »</p><strong>{activeReview.name}</strong><span className="review-branch">Salon de {activeReview.salon}</span></motion.div></AnimatePresence></div><div className="review-dots">{reviews.map((_, i) => <button key={i} aria-label={`Voir l’avis ${i + 1}`} aria-pressed={i === review} className={i === review ? 'active' : ''} onClick={() => setReview(i)} />)}</div></Reveal></section>
-      <section className="final-cta"><Reveal><span className="eyebrow">VOTRE STYLE MÉRITE L’EXCELLENCE.</span><h2>À vous de faire<br /><em>bonne impression.</em></h2><button className="button-gold" onClick={() => book()}>Réserver sur WhatsApp <ArrowUpRight size={17} /></button><p>Un message. Un rendez-vous. Votre nouvelle signature.</p></Reveal></section>
+      <section className="craft-section"><Reveal className="craft-image"><img src={assets.beard} alt={t.beardAlt} width={768} height={1024} loading="lazy" /><span className="image-caption">{t.craftCaption}</span></Reveal><Reveal className="craft-copy"><span className="eyebrow">{t.craftLabel}</span><h2>{t.craftLine1}<br />{t.craftLine2}<br /><em>{t.craftAccent}</em></h2><p>{t.craftP1}</p><p>{t.craftP2}</p><a className="text-link" href="#salons">{t.craftCta} <ArrowUpRight size={17} /></a></Reveal></section>
+      <section id="salons" className="section salons-section"><SectionHeading label={t.salonsLabel} title={t.salonsTitle} subtitle={t.salonsSubtitle} /><div className="salon-grid">{['Charleroi', 'La Louvière'].map((branch, i) => <Reveal key={branch} delay={i * .12}><article className="location-card"><div className="location-top"><span className="eyebrow">{t.salonNumber} 0{i + 1}</span><MapPin size={25} strokeWidth={1} /></div><h3>{branch}</h3><p className="location-address">{branch}, {t.country}</p><div className="hours"><Clock size={16} /><span>{t.openingDays} <strong>09h30 – 19h30</strong></span></div><p className="closed-note">{t.closed}</p><div className="location-buttons"><button className="button-gold" onClick={() => book(branch)}>{t.bookHere} <ArrowUpRight size={16} /></button><a className="button-outline" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('NIKI BARBER SHOP ' + branch + ' Belgique')}`} target="_blank" rel="noreferrer">{t.directions} <ArrowUpRight size={15} /></a></div></article></Reveal>)}</div></section>
+      <section id="galerie" className="section gallery-section"><div className="gallery-heading"><SectionHeading label={t.galleryLabel} title={t.galleryTitle} /><div className="gallery-controls"><button aria-label={t.previousPhotos} onClick={() => gallery.current?.scrollBy({ left: -400, behavior: reduced ? 'instant' : 'smooth' })}><ChevronLeft size={19} /></button><button aria-label={t.nextPhotos} onClick={() => gallery.current?.scrollBy({ left: 400, behavior: reduced ? 'instant' : 'smooth' })}><ChevronRight size={19} /></button></div></div><div className="lookbook" ref={gallery}>{galleryPhotos.map((photo, i) => <Reveal className="lookbook-item" key={photo.title} delay={i * .1}><div className="lookbook-image"><motion.img whileHover={{ scale: reduced ? 1 : 1.05 }} transition={{ duration: .7 }} src={photo.src} alt={photo.title} width={768} height={1024} loading="lazy" /></div><span className="eyebrow">{photo.tag}</span><h3>{photo.title}</h3></Reveal>)}</div><p className="gallery-note">{t.galleryNote}</p></section>
+      <section id="avis" className="section reviews-section"><SectionHeading label={t.reviewsLabel} title={t.reviewsTitle} /><Reveal><div className="review-rating">5.0 <span>★★★★★</span></div><span className="review-example">{t.reviewExample}</span><div className="review-content"><AnimatePresence mode="wait"><motion.div key={`${language}-${review}`} initial={{ opacity: 0, y: reduced ? 0 : 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: .3 }}><p className="review-quote">« {activeReview.text} »</p><strong>{activeReview.name}</strong><span className="review-branch">{t.reviewAt} {activeReview.salon}</span></motion.div></AnimatePresence></div><div className="review-dots">{reviews[language].map((_, i) => <button key={i} aria-label={`${t.showReview} ${i + 1}`} aria-pressed={i === review} className={i === review ? 'active' : ''} onClick={() => setReview(i)} />)}</div></Reveal></section>
+      <section className="final-cta"><Reveal><span className="eyebrow">{t.finalLabel}</span><h2>{t.finalLine1}<br /><em>{t.finalAccent}</em></h2><button className="button-gold" onClick={() => book()}>{t.bookWhatsapp} <ArrowUpRight size={17} /></button><p>{t.finalTagline}</p></Reveal></section>
     </main>
-    <footer className="site-footer"><a className="wordmark" href="#accueil">NIKI<span>BARBER SHOP</span></a><p>L’Art du Barbier • Charleroi & La Louvière</p><span>© {2026} NIKI BARBER SHOP</span><a href="#accueil" aria-label="Retour en haut"><ArrowUpRight size={20} /></a></footer>
-    {hydrated && <button className="floating-whatsapp" aria-label="Réserver avec WhatsApp" onClick={() => book()}><MessageCircle size={24} strokeWidth={1.6} /><span>Réserver</span></button>}
-    <Dialog.Root open={booking} onOpenChange={setBooking}><Dialog.Portal><Dialog.Overlay className="booking-overlay" /><Dialog.Content className="booking-dialog"><Dialog.Close className="dialog-close" aria-label="Fermer la réservation"><X size={20} /></Dialog.Close><span className="eyebrow">VOTRE PROCHAIN RITUEL</span><Dialog.Title>Réservez votre instant.</Dialog.Title><Dialog.Description>Choisissez vos préférences. Votre barbier confirmera le rendez-vous sur WhatsApp.</Dialog.Description><form onSubmit={e => { e.preventDefault(); window.open(whatsappUrl(salon, service, day, time), '_blank', 'noopener,noreferrer'); }}><fieldset><legend>01 · Votre salon</legend><div className="salon-selector">{['Charleroi', 'La Louvière'].map(branch => <button type="button" key={branch} aria-pressed={salon === branch} className={salon === branch ? 'selected' : ''} onClick={() => setSalon(branch)}><MapPin size={15} />{branch}</button>)}</div></fieldset><label htmlFor="service">02 · Votre prestation</label><select id="service" value={service} onChange={e => setService(e.target.value)}>{services.map(item => <option key={item.name} value={item.name}>{item.name} — {servicePrice(item.price)}</option>)}</select><div className="date-time"><div><label htmlFor="day">03 · Jour souhaité</label><input id="day" type="date" required value={day} onChange={e => setDay(e.target.value)} /></div><div><label htmlFor="time">04 · Heure souhaitée</label><input id="time" type="time" required value={time} onChange={e => setTime(e.target.value)} /></div></div><button type="submit" className="button-gold confirm-booking">Confirmer via WhatsApp <ArrowUpRight size={18} /></button><p className="booking-note">La réservation sera confirmée par votre salon.<br />Numéro WhatsApp de démonstration.</p></form></Dialog.Content></Dialog.Portal></Dialog.Root>
-  </div>;
+    <footer className="site-footer"><a className="wordmark" href="#accueil">NIKI<span>BARBER SHOP</span></a><p>{t.footerTagline}</p><span>© {2026} NIKI BARBER SHOP</span><a href="#accueil" aria-label={t.backToTop}><ArrowUpRight size={20} /></a></footer>
+    {hydrated && <button className="floating-whatsapp" aria-label={t.floatingBook} onClick={() => book()}><MessageCircle size={24} strokeWidth={1.6} /><span>{t.book}</span></button>}
+    <Dialog.Root open={booking} onOpenChange={setBooking}><Dialog.Portal><Dialog.Overlay className="booking-overlay" /><Dialog.Content className="booking-dialog"><Dialog.Close className="dialog-close" aria-label={t.bookingClose}><X size={20} /></Dialog.Close><span className="eyebrow">{t.bookingEyebrow}</span><Dialog.Title>{t.bookingTitle}</Dialog.Title><Dialog.Description>{t.bookingDescription}</Dialog.Description><form onSubmit={e => { e.preventDefault(); window.open(whatsappUrl(salon, service, day, time, language), '_blank', 'noopener,noreferrer'); }}><fieldset><legend>{t.bookingSalon}</legend><div className="salon-selector">{['Charleroi', 'La Louvière'].map(branch => <button type="button" key={branch} aria-pressed={salon === branch} className={salon === branch ? 'selected' : ''} onClick={() => setSalon(branch)}><MapPin size={15} />{branch}</button>)}</div></fieldset><label htmlFor="service">{t.bookingService}</label><select id="service" value={service} onChange={e => setService(e.target.value)}>{services.map(item => <option key={item.name} value={item.name}>{localizedService(item, language).name} — {servicePrice(item.price, language)}</option>)}</select><div className="date-time"><div><label htmlFor="day">{t.bookingDay}</label><input id="day" type="date" required value={day} onChange={e => setDay(e.target.value)} /></div><div><label htmlFor="time">{t.bookingTime}</label><input id="time" type="time" required value={time} onChange={e => setTime(e.target.value)} /></div></div><button type="submit" className="button-gold confirm-booking">{t.bookingConfirm} <ArrowUpRight size={18} /></button><p className="booking-note">{t.bookingNote1}<br />{t.bookingNote2}</p></form></Dialog.Content></Dialog.Portal></Dialog.Root>
+  </motion.div>;
 }
