@@ -162,8 +162,8 @@
   --color-surface: var(--surface);
 }
 :root, .dark {
-  --background: oklch(0.142 0.005 285.8);
-  --foreground: oklch(0.94 0.012 85);
+  --background: #08080A;
+  --foreground: #F7F3EB;
   --primary: oklch(0.758 0.132 90.7);
   --primary-foreground: oklch(0.16 0.008 80);
   --gold: oklch(0.758 0.132 90.7);
@@ -171,8 +171,8 @@
   --card: oklch(0.177 0.004 285);
   --card-foreground: oklch(0.94 0.012 85);
   --muted: oklch(0.23 0.005 285);
-  --muted-foreground: oklch(0.63 0.008 85);
-  --border: oklch(0.758 0.132 90.7 / 0.19);
+  --muted-foreground: #B8B0A2;
+  --border: rgba(212, 175, 55, 0.28);
   --input: oklch(0.758 0.132 90.7 / 0.25);
   --ring: oklch(0.758 0.132 90.7);
   --secondary: oklch(0.21 0.005 285);
@@ -181,6 +181,10 @@
   --accent-foreground: oklch(0.94 0.012 85);
   --shadow-tone: oklch(0.05 0 0);
   --door-base: oklch(0.147 0.004 285);
+  --glass-bronze: rgba(24, 19, 14, 0.78);
+  --heading-ivory: #F7F3EB;
+  --gold-foil: linear-gradient(135deg, #F3DC99 0%, #D4AF37 50%, #9E7B2F 100%);
+  --gold-halo: rgba(212, 175, 55, 0.22);
 }
 html { scroll-behavior: smooth; scroll-padding-top: 100px; }
 body { font-family: var(--font-sans); margin: 0; }
@@ -407,3 +411,14 @@ em { color: var(--gold); font-weight: 400; }
   .backstage-copy p { font-size: 10px; }
   .backstage-details { font-size: 5.5px; gap: 10px 12px; }
 }
+
+/* Ultra-luxury palette layer: smoked bronze glass, gold foil, satin ivory */
+h1, h2, h3 { color: var(--heading-ivory); }
+.button-gold { background: var(--gold-foil); background-size: 160% 160%; box-shadow: 0 10px 30px -12px var(--gold-halo), inset 0 1px 0 rgba(243, 220, 153, 0.55); transition: background-position .5s, box-shadow .3s; }
+.button-gold:hover { background-position: 100% 100%; box-shadow: 0 14px 38px -10px var(--gold-halo), inset 0 1px 0 rgba(243, 220, 153, 0.7); }
+.service-card, .location-card, .backstage-block, .booking-dialog { background: linear-gradient(150deg, rgba(243, 220, 153, 0.04), transparent 45%), var(--glass-bronze); backdrop-filter: blur(18px) saturate(1.15); border: 1px solid var(--border); box-shadow: inset 0 1px 0 rgba(243, 220, 153, 0.07), 0 24px 60px -30px rgba(0, 0, 0, 0.9); }
+.backstage-block { background: radial-gradient(ellipse at 12% 75%, color-mix(in oklch, var(--stage-amber) 11%, transparent), transparent 60%), var(--glass-bronze); }
+.services-section, .salons-section, .reviews-section, .gallery-section { background: radial-gradient(ellipse at 50% 0%, rgba(158, 123, 47, 0.07), transparent 65%); }
+.door-handle { background: linear-gradient(90deg, #9E7B2F, #F3DC99 35%, #D4AF37 60%, #9E7B2F); box-shadow: 0 0 14px var(--gold-halo), 4px 4px 12px var(--shadow-tone); }
+.studio-ring { box-shadow: 0 0 14px rgba(243, 220, 153, 0.35), 0 0 70px var(--gold-halo), inset 0 0 28px rgba(212, 175, 55, 0.14); }
+.hexagon-lights { filter: drop-shadow(0 0 6px var(--gold-halo)); }
