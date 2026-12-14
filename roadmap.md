@@ -3,9 +3,9 @@
 - [x] Add services, salons, lookbook and customer review presentation.
 - [x] Add and check the WhatsApp booking selector on desktop and mobile.
 - [x] Verify tests and preview; save the completed work.
-- [ ] Exact salon addresses and real WhatsApp number await the user; city-based direction searches and the authorized temporary number are used meanwhile.
+- [x] Real salon addresses and per-salon WhatsApp numbers added.
 - [x] Add subtle hexagon LED accents without changing door motion.
 - [x] Add VIP & Backstage editorial block immediately after services.
 - [x] Add the quote-only artist service and verify WhatsApp selection.
 - [x] Keep Soin Visage and the artist service as five cards, as requested.
-- [ ] Add a French-default FR | EN toggle covering all page copy, service cards and WhatsApp messages; verify both languages.
+- [x] Add a French-default FR | EN toggle covering all page copy, service cards and WhatsApp messages; verify both languages.

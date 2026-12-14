@@ -1,4 +1,18 @@
-export const WHATSAPP_NUMBER = '32400000000';
+export const salons = [
+  { name: 'Charleroi', address: 'Grand Rue 208, 6000 Charleroi', phone: '+32 478 11 82 41', whatsapp: '32478118241' },
+  { name: 'La Louvière', address: 'Rue Albert 1er 9, 7100 La Louvière', phone: '+32 487 51 23 40', whatsapp: '32487512340' },
+] as const;
+
+export function salonNumber(salon: string) {
+  return (salons.find(item => item.name === salon) ?? salons[0]).whatsapp;
+}
+
+export function quickWhatsappUrl(salon: string, language: Language = 'fr') {
+  const message = language === 'en'
+    ? `Hello NIKI BARBER SHOP! I would like to book an appointment at your ${salon} salon. What availability do you have? Thank you!`
+    : `Bonjour NIKI BARBER SHOP ! Je souhaite prendre rendez-vous au salon de ${salon}. Quelles sont vos disponibilités ? Merci !`;
+  return `https://wa.me/${salonNumber(salon)}?text=${encodeURIComponent(message)}`;
+}
 export type Language = 'fr' | 'en';
 
 export const services = [
@@ -61,7 +75,7 @@ export function whatsappUrl(salon: string, service: string, day: string, time: s
   const message = language === 'en'
     ? `Hello NIKI BARBER SHOP! I would like to book an appointment at your ${salon} salon for ${serviceName}, on ${day} at ${time}. Could you please confirm availability? Thank you!`
     : `Bonjour NIKI BARBER SHOP ! Je souhaite réserver au salon de ${salon} pour ${serviceName}, le ${day} à ${time}. Pouvez-vous me confirmer la disponibilité ? Merci !`;
-  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+  return `https://wa.me/${salonNumber(salon)}?text=${encodeURIComponent(message)}`;
 }
 
 export function servicePrice(price: number | null, language: Language = 'fr') {
