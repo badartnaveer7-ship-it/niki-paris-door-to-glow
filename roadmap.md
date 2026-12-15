@@ -12,3 +12,6 @@
 
 - [x] Replace internal image references with verified external photographs and test error fallbacks.
 - [x] Verify mobile door fade, bilingual booking, and completed checks.
+
+- [x] Bundle original editorial images in public/images and verify mobile/desktop loading.
+- [x] Add Vercel security headers, harden external links, remove raw HTML usage, and check code for secrets.

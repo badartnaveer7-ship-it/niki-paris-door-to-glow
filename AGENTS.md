@@ -34,6 +34,9 @@ use the editor.
 - Keep service definitions and WhatsApp message construction in src/lib/booking.ts, with business-rule tests in src/test/booking.test.ts, so booking cards and selector share one source.
 - Use Framer Motion scroll transforms for the sticky doors and respect reduced motion; the reduced-motion entrance shows the interior directly.
 - Keep booking entirely client-side via wa.me and directions via Google Maps search links; these require no service connectors or stored customer data.
-- Use verified absolute Unsplash URLs for salon photography with dark-bronze error fallbacks, so images do not depend on Lovable hosting; stock ambiance and illustrative reviews are not verified business content.
+- Bundle original editorial photography under public/images and use root-relative /images paths with bronze fallbacks for portable deployments; generated ambiance and illustrative reviews are not verified business content.
 - Render hexagon LED accents as pointer-inert SVG layers inside the existing entrance and doors, so decorative lighting never changes the scroll transforms.
 - Represent quote-only services with a null price and format them through servicePrice, so cards and booking options never append a euro symbol to a quote.
+
+- Keep the five requested security headers in vercel.json for all Vercel routes; do not add frame-denial headers to the embedded Lovable preview.
+- Render chart CSS as React text children, never raw HTML, and keep external new-tab links protected by noopener noreferrer.
