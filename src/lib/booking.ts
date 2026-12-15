@@ -9,8 +9,8 @@ export function salonNumber(salon: string) {
 
 export function quickWhatsappUrl(salon: string, language: Language = 'fr') {
   const message = language === 'en'
-    ? `Hello NIKI BARBER SHOP! I would like to book an appointment at your ${salon} salon. What availability do you have? Thank you!`
-    : `Bonjour NIKI BARBER SHOP ! Je souhaite prendre rendez-vous au salon de ${salon}. Quelles sont vos disponibilités ? Merci !`;
+    ? `Hello NIKI Barber Shop ${salon}, I would like to book an appointment.`
+    : `Bonjour NIKI Barber Shop ${salon}, je souhaite réserver un rendez-vous.`;
   return `https://wa.me/${salonNumber(salon)}?text=${encodeURIComponent(message)}`;
 }
 export type Language = 'fr' | 'en';

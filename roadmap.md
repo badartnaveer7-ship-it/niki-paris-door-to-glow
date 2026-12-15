@@ -9,3 +9,6 @@
 - [x] Add the quote-only artist service and verify WhatsApp selection.
 - [x] Keep Soin Visage and the artist service as five cards, as requested.
 - [x] Add a French-default FR | EN toggle covering all page copy, service cards and WhatsApp messages; verify both languages.
+
+- [x] Replace internal image references with verified external photographs and test error fallbacks.
+- [x] Verify mobile door fade, bilingual booking, and completed checks.

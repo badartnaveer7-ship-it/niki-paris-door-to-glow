@@ -5,9 +5,15 @@ import { ArrowUpRight, ArrowDown, Scissors, Crown, Sparkles, MapPin, Clock, Chev
 import * as Dialog from '@radix-ui/react-dialog';
 import { localizedService, quickWhatsappUrl, salons, services, servicePrice, whatsappUrl, type Language } from '../lib/booking';
 import { copy, reviews } from '../lib/i18n';
-import interiorAsset from '../assets/interior.asset.json';
-import fadeAsset from '../assets/fade.asset.json';
-import beardAsset from '../assets/beard.asset.json';
+const assets = {
+  interior: 'https://images.unsplash.com/photo-1585747860715-2ba37e788b70?auto=format&fit=crop&w=1800&q=85',
+  fade: 'https://images.unsplash.com/photo-1599351431202-1e0f0137899a?auto=format&fit=crop&w=1200&q=85',
+  beard: 'https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&w=1200&q=85',
+};
+
+function imageFallback(event: { currentTarget: HTMLImageElement }) {
+  event.currentTarget.classList.add('image-failed');
+}
 
 export const Route = createFileRoute('/')({
   head: () => ({ meta: [
@@ -17,12 +23,11 @@ export const Route = createFileRoute('/')({
     { property: 'og:description', content: 'Deux salons. Une signature. Découvrez une nouvelle idée de l’élégance masculine.' },
     { property: 'og:type', content: 'website' },
     { name: 'twitter:card', content: 'summary_large_image' },
-    { property: 'og:image', content: interiorAsset.url },
-    { name: 'twitter:image', content: interiorAsset.url },
+    { property: 'og:image', content: assets.interior },
+    { name: 'twitter:image', content: assets.interior },
   ] }), component: Index,
 });
 
-const assets = { interior: interiorAsset.url, fade: fadeAsset.url, beard: beardAsset.url };
 const nav = ['prestations', 'salons', 'galerie', 'avis'] as const;
 
 function Reveal({ children, className = '', delay = 0 }: { children: ReactNode; className?: string; delay?: number }) {
@@ -56,6 +61,7 @@ function Index() {
   const left = useTransform(scrollYProgress, [0.03, 0.72], ['0%', '-102%']);
   const right = useTransform(scrollYProgress, [0.03, 0.72], ['0%', '102%']);
   const interiorScale = useTransform(scrollYProgress, [0, 1], [1.12, 1]);
+  const doorOpacity = useTransform(scrollYProgress, [0.08, 0.35], [1, 0]);
   const headlineOpacity = useTransform(scrollYProgress, [0.35, 0.75], [0, 1]);
   const cueOpacity = useTransform(scrollYProgress, [0, 0.15], [1, 0]);
   const [booking, setBooking] = useState(false);
@@ -111,14 +117,14 @@ function Index() {
     <main>
       <div id="accueil" ref={entrance} className={`entrance ${reduced ? 'reduced' : ''}`}>
         <div className="entrance-stage">
-          <motion.img style={{ scale: reduced ? 1 : interiorScale }} className="interior-image" src={assets.interior} alt={t.interiorAlt} width={1536} height={864} fetchPriority="high" />
+          <motion.img style={{ scale: reduced ? 1 : interiorScale }} className="interior-image" src={assets.interior} onError={imageFallback} alt={t.interiorAlt} width={1536} height={864} fetchPriority="high" />
           <div className="interior-shade" />
           <HexagonLights variant="ceiling" />
           <motion.div className="interior-copy" style={{ opacity: reduced ? 1 : headlineOpacity }}>
             <span className="eyebrow">{t.welcome}</span><h1>{t.heroLine1}<br />{t.heroLine2} <em>{t.heroAccent}</em></h1><span className="gold-divider" /><p>{t.heroTagline}</p><button className="button-gold" onClick={() => setQuickPick(true)}>{t.bookWhatsapp} <ArrowUpRight size={17} /></button>
           </motion.div>
           {!reduced && <>
-            {(['left', 'right'] as const).map(side => <motion.div key={side} className={`salon-door door-${side}`} style={{ x: side === 'left' ? left : right }} aria-hidden="true"><div className="door-inset" /><HexagonLights variant="glass" /><div className="door-brand"><span className="door-kicker">{t.doorKicker}</span><div className="door-name">NIKI</div><div className="door-subname">BARBER SHOP</div><span className="door-line" /><p>{t.doorArt}</p><span className="door-cities">CHARLEROI <span>•</span> LA LOUVIÈRE</span></div><span className="door-handle" /></motion.div>)}
+            {(['left', 'right'] as const).map(side => <motion.div key={side} className={`salon-door door-${side}`} style={{ x: side === 'left' ? left : right, opacity: doorOpacity }} aria-hidden="true"><div className="door-inset" /><HexagonLights variant="glass" /><div className="door-brand"><span className="door-kicker">{t.doorKicker}</span><div className="door-name">NIKI</div><div className="door-subname">BARBER SHOP</div><span className="door-line" /><p>{t.doorArt}</p><span className="door-cities">CHARLEROI <span>•</span> LA LOUVIÈRE</span></div><span className="door-handle" /></motion.div>)}
             <motion.button className="scroll-cue" style={{ opacity: cueOpacity }} onClick={() => window.scrollTo({ top: window.innerHeight * 1.25, behavior: 'smooth' })}>{t.scroll}<ArrowDown size={19} /><span>{t.scrollSub}</span></motion.button>
           </>}
           <div className="entrance-foot"><span>{t.entranceLocation}</span><span>{t.entrancePromise}</span></div>
@@ -140,10 +146,10 @@ function Index() {
           <div className="backstage-copy"><span className="eyebrow">{t.backstageLabel}</span><h2 id="backstage-title">{t.backstageTitle} <em>{t.backstageAccent}</em></h2><p>{t.backstageP1}</p><p>{t.backstageP2}</p><div className="backstage-details">{t.backstageDetails.map(detail => <span key={detail}>{detail}</span>)}</div><button className="text-link" onClick={() => book(undefined, services[4].name)}>{t.backstageCta} <ArrowUpRight size={17} /></button></div>
         </Reveal>
       </section>
-      <section className="craft-section"><Reveal className="craft-image"><img src={assets.beard} alt={t.beardAlt} width={768} height={1024} loading="lazy" /><span className="image-caption">{t.craftCaption}</span></Reveal><Reveal className="craft-copy"><span className="eyebrow">{t.craftLabel}</span><h2>{t.craftLine1}<br />{t.craftLine2}<br /><em>{t.craftAccent}</em></h2><p>{t.craftP1}</p><p>{t.craftP2}</p><a className="text-link" href="#salons">{t.craftCta} <ArrowUpRight size={17} /></a></Reveal></section>
+      <section className="craft-section"><Reveal className="craft-image"><img src={assets.beard} onError={imageFallback} alt={t.beardAlt} width={768} height={1024} loading="lazy" /><span className="image-caption">{t.craftCaption}</span></Reveal><Reveal className="craft-copy"><span className="eyebrow">{t.craftLabel}</span><h2>{t.craftLine1}<br />{t.craftLine2}<br /><em>{t.craftAccent}</em></h2><p>{t.craftP1}</p><p>{t.craftP2}</p><a className="text-link" href="#salons">{t.craftCta} <ArrowUpRight size={17} /></a></Reveal></section>
       <section id="salons" className="section salons-section"><SectionHeading label={t.salonsLabel} title={t.salonsTitle} subtitle={t.salonsSubtitle} /><div className="salon-grid">{salons.map(({ name: branch, address, phone, whatsapp }, i) => <Reveal key={branch} delay={i * .12}><article className="location-card"><div className="location-top"><span className="eyebrow">{t.salonNumber} 0{i + 1}</span><MapPin size={25} strokeWidth={1} /></div><h3>{branch}</h3><p className="location-address">{address}, {t.country}</p><p className="location-address"><a href={`tel:+${whatsapp}`}>{t.phoneLabel} {phone}</a></p><div className="hours"><Clock size={16} /><span>{t.openingDays} <strong>09h30 – 19h30</strong></span></div><p className="closed-note">{t.closed}</p><div className="location-buttons"><a className="button-gold" href={quickWhatsappUrl(branch, language)} target="_blank" rel="noreferrer">{t.bookHere} <ArrowUpRight size={16} /></a><a className="button-outline" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('NIKI BARBER SHOP ' + address + ' Belgique')}`} target="_blank" rel="noreferrer">{t.directions} <ArrowUpRight size={15} /></a></div></article></Reveal>)}</div></section>
-      <section id="galerie" className="section gallery-section"><div className="gallery-heading"><SectionHeading label={t.galleryLabel} title={t.galleryTitle} /><div className="gallery-controls"><button aria-label={t.previousPhotos} onClick={() => gallery.current?.scrollBy({ left: -400, behavior: reduced ? 'instant' : 'smooth' })}><ChevronLeft size={19} /></button><button aria-label={t.nextPhotos} onClick={() => gallery.current?.scrollBy({ left: 400, behavior: reduced ? 'instant' : 'smooth' })}><ChevronRight size={19} /></button></div></div><div className="lookbook" ref={gallery}>{galleryPhotos.map((photo, i) => <Reveal className="lookbook-item" key={photo.title} delay={i * .1}><div className="lookbook-image"><motion.img whileHover={{ scale: reduced ? 1 : 1.05 }} transition={{ duration: .7 }} src={photo.src} alt={photo.title} width={768} height={1024} loading="lazy" /></div><span className="eyebrow">{photo.tag}</span><h3>{photo.title}</h3></Reveal>)}</div><p className="gallery-note">{t.galleryNote}</p></section>
-      <section id="avis" className="section reviews-section"><SectionHeading label={t.reviewsLabel} title={t.reviewsTitle} /><Reveal><div className="review-rating">5.0 <span>★★★★★</span></div><span className="review-example">{t.reviewExample}</span><div className="review-content"><AnimatePresence mode="wait"><motion.div key={`${language}-${review}`} initial={{ opacity: 0, y: reduced ? 0 : 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: .3 }}><p className="review-quote">« {activeReview.text} »</p><strong>{activeReview.name}</strong><span className="review-branch">{t.reviewAt} {activeReview.salon}</span></motion.div></AnimatePresence></div><div className="review-dots">{reviews[language].map((_, i) => <button key={i} aria-label={`${t.showReview} ${i + 1}`} aria-pressed={i === review} className={i === review ? 'active' : ''} onClick={() => setReview(i)} />)}</div></Reveal></section>
+      <section id="galerie" className="section gallery-section"><div className="gallery-heading"><SectionHeading label={t.galleryLabel} title={t.galleryTitle} /><div className="gallery-controls"><button aria-label={t.previousPhotos} onClick={() => gallery.current?.scrollBy({ left: -400, behavior: reduced ? 'instant' : 'smooth' })}><ChevronLeft size={19} /></button><button aria-label={t.nextPhotos} onClick={() => gallery.current?.scrollBy({ left: 400, behavior: reduced ? 'instant' : 'smooth' })}><ChevronRight size={19} /></button></div></div><div className="lookbook" ref={gallery}>{galleryPhotos.map((photo, i) => <Reveal className="lookbook-item" key={photo.title} delay={i * .1}><div className="lookbook-image"><motion.img whileHover={{ scale: reduced ? 1 : 1.05 }} transition={{ duration: .7 }} src={photo.src} onError={imageFallback} alt={photo.title} width={768} height={1024} loading="lazy" /></div><span className="eyebrow">{photo.tag}</span><h3>{photo.title}</h3></Reveal>)}</div><p className="gallery-note">{t.galleryNote}</p></section>
+      <section id="avis" className="section reviews-section"><SectionHeading label={t.reviewsLabel} title={t.reviewsTitle} /><Reveal><div className="review-rating">5.0 <span>★★★★★</span></div><div className="review-content"><AnimatePresence mode="wait"><motion.div key={`${language}-${review}`} initial={{ opacity: 0, y: reduced ? 0 : 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: .3 }}><p className="review-quote">« {activeReview.text} »</p><strong>{activeReview.name}</strong><span className="review-branch">{t.reviewAt} {activeReview.salon}</span></motion.div></AnimatePresence></div><div className="review-dots">{reviews[language].map((_, i) => <button key={i} aria-label={`${t.showReview} ${i + 1}`} aria-pressed={i === review} className={i === review ? 'active' : ''} onClick={() => setReview(i)} />)}</div></Reveal></section>
       <section className="final-cta"><Reveal><span className="eyebrow">{t.finalLabel}</span><h2>{t.finalLine1}<br /><em>{t.finalAccent}</em></h2><button className="button-gold" onClick={() => book()}>{t.bookWhatsapp} <ArrowUpRight size={17} /></button><p>{t.finalTagline}</p></Reveal></section>
     </main>
     <footer className="site-footer"><a className="wordmark" href="#accueil">NIKI<span>BARBER SHOP</span></a><p>{t.footerTagline}</p><span>© {2026} NIKI BARBER SHOP</span><a href="#accueil" aria-label={t.backToTop}><ArrowUpRight size={20} /></a></footer>

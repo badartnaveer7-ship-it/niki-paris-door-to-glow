@@ -182,6 +182,7 @@
   --shadow-tone: oklch(0.05 0 0);
   --door-base: oklch(0.147 0.004 285);
   --glass-bronze: rgba(24, 19, 14, 0.78);
+  --photo-fallback: linear-gradient(145deg, #241b13 0%, #15100d 48%, #08080A 100%);
   --heading-ivory: #F7F3EB;
   --gold-foil: linear-gradient(135deg, #F3DC99 0%, #D4AF37 50%, #9E7B2F 100%);
   --gold-halo: rgba(212, 175, 55, 0.22);
@@ -218,10 +219,10 @@ em { color: var(--gold); font-weight: 400; }
 .mobile-nav { position: fixed; z-index: 35; inset: 80px 0 auto; background: var(--background); border-bottom: 1px solid var(--border); padding: 25px; display: grid; gap: 24px; }
 .entrance { height: 240vh; position: relative; }
 .entrance.reduced { height: 100svh; }
-.entrance-stage { height: 100vh; height: 100svh; position: sticky; top: 0; overflow: hidden; background: var(--background); }
+.entrance-stage { height: 100vh; height: 100svh; position: sticky; top: 0; overflow: hidden; background: var(--photo-fallback); }
 .interior-image { position: absolute; width: 100%; height: 100%; object-fit: cover; }
 .interior-shade { position: absolute; inset: 0; background: linear-gradient(180deg, color-mix(in oklch,var(--background) 40%,transparent),color-mix(in oklch,var(--background) 47%,transparent) 50%,var(--background)); }
-.interior-copy { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 100px 24px 60px; text-align: center; }
+.interior-copy { z-index: 5; position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 100px 24px 60px; text-align: center; }
 .eyebrow { display: block; color: var(--gold); font-size: 9px; font-weight: 500; letter-spacing: 2.5px; line-height: 1.8; }
 .interior-copy h1 { font-size: clamp(60px,7.8vw,106px); line-height: .98; margin-top: 25px; }
 .gold-divider { height: 1px; width: 65px; background: var(--gold); margin: 28px 0; }
@@ -236,7 +237,7 @@ em { color: var(--gold); font-weight: 400; }
 .door-brand { position: absolute; top: 32%; width: 200%; text-align: center; color: var(--gold); }
 .door-left .door-brand { left: 0; }
 .door-right .door-brand { right: 0; }
-.salon-door { overflow: hidden; }
+.salon-door { overflow: hidden; pointer-events: none; }
 .door-kicker { font-size: 8px; letter-spacing: 4px; }
 .door-name { font-family: 'Cinzel',serif; font-weight: 400; font-size: clamp(88px,13.5vw,185px); line-height: 1.15; letter-spacing: .17em; padding-left: .17em; margin-top: 14px; }
 .door-subname { font-family: 'Cinzel',serif; font-size: clamp(15px,2.1vw,29px); letter-spacing: .4em; padding-left: .4em; }
@@ -422,3 +423,7 @@ h1, h2, h3 { color: var(--heading-ivory); }
 .door-handle { background: linear-gradient(90deg, #9E7B2F, #F3DC99 35%, #D4AF37 60%, #9E7B2F); box-shadow: 0 0 14px var(--gold-halo), 4px 4px 12px var(--shadow-tone); }
 .studio-ring { box-shadow: 0 0 14px rgba(243, 220, 153, 0.35), 0 0 70px var(--gold-halo), inset 0 0 28px rgba(212, 175, 55, 0.14); }
 .hexagon-lights { filter: drop-shadow(0 0 6px var(--gold-halo)); }
+
+/* Reserve every photograph’s frame even when the remote provider is unavailable. */
+.craft-image, .lookbook-image { background: var(--photo-fallback); }
+img.image-failed { opacity: 0 !important; }

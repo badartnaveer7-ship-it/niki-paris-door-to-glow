@@ -14,7 +14,7 @@ describe('NIKI booking', () => {
     expect(new URL(whatsappUrl('Charleroi', artist!.name, '2026-12-18', '18:00')).searchParams.get('text')).toContain('Préparation Scène & Événements (VIP Artist Touch-Up)');
   });
 
-  it('sends the selected salon, service and preferred date/time in French to the temporary number', () => {
+  it('sends the selected salon, service and preferred date/time in French to the selected branch', () => {
     const url = new URL(whatsappUrl('La Louvière', 'Formule VIP Coupe + Barbe', '2026-12-15', '10:30'));
     expect(url.origin + url.pathname).toBe('https://wa.me/32487512340');
     expect(url.searchParams.get('text')).toBe('Bonjour NIKI BARBER SHOP ! Je souhaite réserver au salon de La Louvière pour Formule VIP Coupe + Barbe, le 2026-12-15 à 10:30. Pouvez-vous me confirmer la disponibilité ? Merci !');
@@ -41,4 +41,16 @@ describe('NIKI booking', () => {
     expect(new URL(quickWhatsappUrl('Charleroi')).pathname).toBe('/32478118241');
     expect(new URL(quickWhatsappUrl('La Louvière', 'en')).pathname).toBe('/32487512340');
   });
+});
+
+for (const [salon, number] of [['Charleroi', '32478118241'], ['La Louvière', '32487512340']]) {
+  it(`uses the supplied quick-booking message for ${salon}`, () => {
+    const url = new URL(quickWhatsappUrl(salon!));
+    expect(url.origin + url.pathname).toBe(`https://wa.me/${number}`);
+    expect(url.searchParams.get('text')).toBe(`Bonjour NIKI Barber Shop ${salon}, je souhaite réserver un rendez-vous.`);
+  });
+}
+
+it('translates the quick-booking message into English', () => {
+  expect(new URL(quickWhatsappUrl('Charleroi', 'en')).searchParams.get('text')).toBe('Hello NIKI Barber Shop Charleroi, I would like to book an appointment.');
 });
