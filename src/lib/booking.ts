@@ -3,6 +3,11 @@ export const salons = [
   { name: 'La Louvière', address: 'Rue Albert 1er 9, 7100 La Louvière', phone: '+32 487 51 23 40', whatsapp: '32487512340' },
 ] as const;
 
+export const socials = [
+  { name: 'Instagram', handle: '@niki_barber_shop', url: 'https://www.instagram.com/niki_barber_shop/' },
+  { name: 'Facebook', handle: 'NIKI Barber Shop', url: 'https://www.facebook.com/nikibarbershop/' },
+] as const;
+
 export function salonNumber(salon: string) {
   return (salons.find(item => item.name === salon) ?? salons[0]).whatsapp;
 }

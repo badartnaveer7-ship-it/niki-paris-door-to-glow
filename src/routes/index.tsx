@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { motion, useScroll, useTransform, useReducedMotion, useAnimationControls, AnimatePresence } from 'framer-motion';
 import { ArrowUpRight, ArrowDown, Scissors, Crown, Sparkles, MapPin, Clock, ChevronLeft, ChevronRight, Menu, X, MessageCircle } from 'lucide-react';
 import * as Dialog from '@radix-ui/react-dialog';
-import { localizedService, quickWhatsappUrl, salons, services, servicePrice, whatsappUrl, type Language } from '../lib/booking';
+import { localizedService, quickWhatsappUrl, salons, services, servicePrice, socials, whatsappUrl, type Language } from '../lib/booking';
 import { copy, reviews } from '../lib/i18n';
 const assets = {
   interior: '/images/niki-interior.jpg',
@@ -41,6 +41,16 @@ function HexagonLights({ variant }: { variant: 'ceiling' | 'glass' }) {
       return <polygon key={`${column}-${row}`} points={`${x + 120},${y} ${x + 60},${y + 104} ${x - 60},${y + 104} ${x - 120},${y} ${x - 60},${y - 104} ${x + 60},${y - 104}`} />;
     }))}
   </g></svg>;
+}
+
+function SocialIcon({ name }: { name: 'Instagram' | 'Facebook' }) {
+  return name === 'Instagram'
+    ? <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.4" cy="6.6" r=".6" fill="currentColor" /></svg>
+    : <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" /></svg>;
+}
+
+function SocialLinks({ label }: { label: string }) {
+  return <div className="social-links" role="group" aria-label={label}>{socials.map(item => <a key={item.name} className="social-link" href={item.url} target="_blank" rel="noopener noreferrer"><span className="social-icon"><SocialIcon name={item.name} /></span><span className="social-text"><b>{item.name}</b><small>{item.handle}</small></span></a>)}</div>;
 }
 
 function SectionHeading({ label, title, subtitle }: { label: string; title: string; subtitle?: string }) {
@@ -111,7 +121,7 @@ function Index() {
         <button className="menu-button" aria-label={mobileNav ? t.closeMenu : t.openMenu} onClick={() => setMobileNav(!mobileNav)}>{mobileNav ? <X size={22} /> : <Menu size={22} />}</button>
       </div>
     </header>
-    {mobileNav && <nav className="mobile-nav" aria-label={t.mobileNav}>{nav.map((id, i) => <a key={id} href={`#${id}`} onClick={() => setMobileNav(false)}>{t.nav[i]}</a>)}</nav>}
+    {mobileNav && <nav className="mobile-nav" aria-label={t.mobileNav}>{nav.map((id, i) => <a key={id} href={`#${id}`} onClick={() => setMobileNav(false)}>{t.nav[i]}</a>)}<SocialLinks label={t.socialNav} /></nav>}
     <main>
       <div id="accueil" ref={entrance} className={`entrance ${reduced ? 'reduced' : ''}`}>
         <div className="entrance-stage">
@@ -150,7 +160,7 @@ function Index() {
       <section id="avis" className="section reviews-section"><SectionHeading label={t.reviewsLabel} title={t.reviewsTitle} /><Reveal><div className="review-rating">5.0 <span>★★★★★</span></div><div className="review-content"><AnimatePresence mode="wait"><motion.div key={`${language}-${review}`} initial={{ opacity: 0, y: reduced ? 0 : 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: .3 }}><p className="review-quote">« {activeReview.text} »</p><strong>{activeReview.name}</strong><span className="review-branch">{t.reviewAt} {activeReview.salon}</span></motion.div></AnimatePresence></div><div className="review-dots">{reviews[language].map((_, i) => <button key={i} aria-label={`${t.showReview} ${i + 1}`} aria-pressed={i === review} className={i === review ? 'active' : ''} onClick={() => setReview(i)} />)}</div></Reveal></section>
       <section className="final-cta"><Reveal><span className="eyebrow">{t.finalLabel}</span><h2>{t.finalLine1}<br /><em>{t.finalAccent}</em></h2><button className="button-gold" onClick={() => book()}>{t.bookWhatsapp} <ArrowUpRight size={17} /></button><p>{t.finalTagline}</p></Reveal></section>
     </main>
-    <footer className="site-footer"><a className="wordmark" href="#accueil">NIKI<span>BARBER SHOP</span></a><p>{t.footerTagline}</p><span>© {2026} NIKI BARBER SHOP</span><a href="#accueil" aria-label={t.backToTop}><ArrowUpRight size={20} /></a></footer>
+    <footer className="site-footer"><div className="footer-connect"><div className="footer-column"><span className="eyebrow">{t.followUs}</span><SocialLinks label={t.socialNav} /></div><div className="footer-column"><span className="eyebrow">{t.whatsappDirect}</span><div className="footer-whatsapp">{salons.map(item => <a key={item.name} className="social-link" href={quickWhatsappUrl(item.name, language)} target="_blank" rel="noopener noreferrer"><span className="social-icon"><MessageCircle size={17} strokeWidth={1.5} /></span><span className="social-text"><b>{item.name}</b><small>{item.phone}</small></span></a>)}</div></div></div><a className="wordmark" href="#accueil">NIKI<span>BARBER SHOP</span></a><p>{t.footerTagline}</p><span>© {2026} NIKI BARBER SHOP</span><a href="#accueil" aria-label={t.backToTop}><ArrowUpRight size={20} /></a></footer>
     {hydrated && <button className="floating-whatsapp" aria-label={t.floatingBook} onClick={() => setQuickPick(true)}><MessageCircle size={24} strokeWidth={1.6} /><span>{t.book}</span></button>}
     <Dialog.Root open={quickPick} onOpenChange={setQuickPick}><Dialog.Portal><Dialog.Overlay className="booking-overlay" /><Dialog.Content className="booking-dialog"><Dialog.Close className="dialog-close" aria-label={t.bookingClose}><X size={20} /></Dialog.Close><span className="eyebrow">WhatsApp</span><Dialog.Title>{t.pickSalon}</Dialog.Title><Dialog.Description>{t.pickSalonText}</Dialog.Description><div className="salon-selector">{salons.map(item => <a key={item.name} href={quickWhatsappUrl(item.name, language)} target="_blank" rel="noopener noreferrer" onClick={() => setQuickPick(false)}><MapPin size={15} />{item.name}</a>)}</div><button type="button" className="text-link" onClick={() => { setQuickPick(false); book(); }}>{t.bookingTitle} <ArrowUpRight size={16} /></button></Dialog.Content></Dialog.Portal></Dialog.Root>
     <Dialog.Root open={booking} onOpenChange={setBooking}><Dialog.Portal><Dialog.Overlay className="booking-overlay" /><Dialog.Content className="booking-dialog"><Dialog.Close className="dialog-close" aria-label={t.bookingClose}><X size={20} /></Dialog.Close><span className="eyebrow">{t.bookingEyebrow}</span><Dialog.Title>{t.bookingTitle}</Dialog.Title><Dialog.Description>{t.bookingDescription}</Dialog.Description><form onSubmit={e => { e.preventDefault(); window.open(whatsappUrl(salon, service, day, time, language), '_blank', 'noopener,noreferrer'); }}><fieldset><legend>{t.bookingSalon}</legend><div className="salon-selector">{['Charleroi', 'La Louvière'].map(branch => <button type="button" key={branch} aria-pressed={salon === branch} className={salon === branch ? 'selected' : ''} onClick={() => setSalon(branch)}><MapPin size={15} />{branch}</button>)}</div></fieldset><label htmlFor="service">{t.bookingService}</label><select id="service" value={service} onChange={e => setService(e.target.value)}>{services.map(item => <option key={item.name} value={item.name}>{localizedService(item, language).name} — {servicePrice(item.price, language)}</option>)}</select><div className="date-time"><div><label htmlFor="day">{t.bookingDay}</label><input id="day" type="date" required value={day} onChange={e => setDay(e.target.value)} /></div><div><label htmlFor="time">{t.bookingTime}</label><input id="time" type="time" required value={time} onChange={e => setTime(e.target.value)} /></div></div><button type="submit" className="button-gold confirm-booking">{t.bookingConfirm} <ArrowUpRight size={18} /></button><p className="booking-note">{t.bookingNote1}<br />{t.bookingNote2}</p></form></Dialog.Content></Dialog.Portal></Dialog.Root>

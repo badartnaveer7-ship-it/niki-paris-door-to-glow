@@ -54,3 +54,18 @@ for (const [salon, number] of [['Charleroi', '32478118241'], ['La Louvière', '3
 it('translates the quick-booking message into English', () => {
   expect(new URL(quickWhatsappUrl('Charleroi', 'en')).searchParams.get('text')).toBe('Hello NIKI Barber Shop Charleroi, I would like to book an appointment.');
 });
+
+import { socials as officialSocials, quickWhatsappUrl as quickUrl } from '../lib/booking';
+
+describe('official social and WhatsApp links', () => {
+  it('uses the verified Instagram and Facebook pages', () => {
+    expect(officialSocials.map(item => item.url)).toEqual([
+      'https://www.instagram.com/niki_barber_shop/',
+      'https://www.facebook.com/nikibarbershop/',
+    ]);
+  });
+  it('routes footer WhatsApp quick-links to each salon number', () => {
+    expect(quickUrl('Charleroi')).toContain('https://wa.me/32478118241?text=');
+    expect(quickUrl('La Louvière')).toContain('https://wa.me/32487512340?text=');
+  });
+});

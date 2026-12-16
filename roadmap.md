@@ -15,3 +15,4 @@
 
 - [x] Bundle original editorial images in public/images and verify mobile/desktop loading.
 - [x] Add Vercel security headers, harden external links, remove raw HTML usage, and check code for secrets.
+- [x] Add official social links, footer WhatsApp links, labelled floating button and wider gallery slides.
