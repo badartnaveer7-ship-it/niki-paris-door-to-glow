@@ -123,7 +123,7 @@ function Index() {
           </motion.div>
           {!reduced && <>
             {(['left', 'right'] as const).map(side => <motion.div key={side} className={`salon-door door-${side}`} style={{ x: side === 'left' ? left : right, opacity: doorOpacity }} aria-hidden="true"><div className="door-inset" /><HexagonLights variant="glass" /><div className="door-brand"><span className="door-kicker">{t.doorKicker}</span><div className="door-name">NIKI</div><div className="door-subname">BARBER SHOP</div><span className="door-line" /><p>{t.doorArt}</p><span className="door-cities">CHARLEROI <span>•</span> LA LOUVIÈRE</span></div><span className="door-handle" /></motion.div>)}
-            <motion.button className="scroll-cue" style={{ opacity: cueOpacity }} onClick={() => window.scrollTo({ top: window.innerHeight * 1.25, behavior: 'smooth' })}>{t.scroll}<ArrowDown size={19} /><span>{t.scrollSub}</span></motion.button>
+            <motion.button className="scroll-cue" style={{ opacity: cueOpacity }} onClick={() => window.scrollTo({ top: window.innerHeight * 1.25, behavior: 'smooth' })}><b className="scroll-cue-label">{t.scroll}</b><ArrowDown size={19} /><span>{t.scrollSub}</span></motion.button>
           </>}
           <div className="entrance-foot"><span>{t.entranceLocation}</span><span>{t.entrancePromise}</span></div>
         </div>

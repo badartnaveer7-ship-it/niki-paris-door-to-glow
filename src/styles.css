@@ -186,6 +186,9 @@
   --heading-ivory: #F7F3EB;
   --gold-foil: linear-gradient(135deg, #F3DC99 0%, #D4AF37 50%, #9E7B2F 100%);
   --gold-halo: rgba(212, 175, 55, 0.22);
+  --logo-foil: linear-gradient(180deg, #F5D78E 0%, #E4BC6C 52%, #C89D4C 100%);
+  --logo-glow: drop-shadow(0 0 1.5px rgba(245, 215, 142, 0.5)) drop-shadow(0 0 12px rgba(200, 157, 76, 0.38));
+  --smoked-pill: rgba(10, 10, 12, 0.75);
   --gold-backlight: 0 0 14px rgba(243, 220, 153, 0.42), 0 0 46px rgba(212, 175, 55, 0.34), 0 0 110px rgba(158, 123, 47, 0.3);
   --gold-aura: radial-gradient(ellipse at center, rgba(243, 220, 153, 0.16) 0%, rgba(212, 175, 55, 0.09) 34%, transparent 70%);
   --handle-glow: 0 0 6px rgba(243, 220, 153, 0.6), 0 0 22px rgba(212, 175, 55, 0.48), 0 0 64px rgba(212, 175, 55, 0.24), 4px 4px 12px var(--shadow-tone);
@@ -433,7 +436,8 @@ img.image-failed { opacity: 0 !important; }
 
 /* Night-storefront backlight: illuminated emblem and handles; handles sit below the city line. */
 .door-brand::before { content: ''; position: absolute; z-index: -1; left: 50%; top: 50%; width: min(78%, 980px); height: 150%; transform: translate(-50%, -52%); background: var(--gold-aura); pointer-events: none; }
-.door-name, .door-subname { text-shadow: var(--gold-backlight); }
+.door-name, .door-subname { background: var(--logo-foil); background-clip: text; color: transparent; text-shadow: none; filter: var(--logo-glow); }
+.scroll-cue-label { font-weight: inherit; padding: 6px 14px; margin: -6px 0; border-radius: 999px; background: var(--smoked-pill); backdrop-filter: blur(8px); }
 .door-handle { box-shadow: var(--handle-glow); }
 @media(min-width:601px) and (min-height:1110px) { .door-handle { top: calc(32% + 440px); } }
 @media(max-width:600px) {
